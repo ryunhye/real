@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KKUDEURUK GUIDE BOOK</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #e8e8e8; }
+
+  /* ── HOME PAGE ── */
+  #home-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .home-top {
+    display: flex;
+    flex: 1;
+    min-height: 80vh;
+  }
+
+  .home-hero {
+    background: #FFFF00;
+    padding: 52px 56px;
+    flex: 0 0 72%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(60px, 8vw, 110px);
+    font-weight: 700;
+    color: #1400FF;
+    line-height: 0.93;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  /* ── SIDEBAR TABS ── */
+  .home-sidebar {
+    display: flex;
+    flex: 1;
+  }
+
+  .tab-panel {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+  }
+
+  .tab-item {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    display: flex;
+    align-items: flex-end; /* text floats to top visually (bottom in rotated context) */
+    justify-content: flex-start;
+    padding: 28px 0 24px 0;
+    cursor: pointer;
+    font-size: clamp(22px, 2.5vw, 34px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: all 0.25s ease;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Book spine shadow lines between tabs */
+  .tab-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: rgba(0,0,0,0.08);
+  }
+
+  /* Color progression: Movie=blue/yellow, Music=light gray, Book=lighter gray, Talk=lightest, Etc=dark gray */
+  .tab-item[data-section="movie"] {
+    background: #FFFF00;
+    color: #1400FF;
+  }
+  .tab-item[data-section="music"] {
+    background: #c8c8c8;
+    color: #5a5a5a;
+  }
+  .tab-item[data-section="book"] {
+    background: #d4d4d4;
+    color: #6a6a6a;
+  }
+  .tab-item[data-section="talk"] {
+    background: #dedede;
+    color: #7a7a7a;
+  }
+  .tab-item[data-section="etc"] {
+    background: #888888;
+    color: #cccccc;
+  }
+
+  .tab-item:hover {
+    filter: brightness(0.92);
+  }
+
+  .home-desc {
+    background: #1400FF;
+    padding: 30px 56px;
+    color: white;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .home-desc strong { font-weight: 700; }
+
+  /* ── DETAIL PAGE ── */
+  #detail-page {
+    display: none;
+    min-height: 100vh;
+  }
+
+  .detail-layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .detail-sidebar {
+    background: #1400FF;
+    width: 260px;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-header {
+    background: #FFFF00;
+    color: #1400FF;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 16px 22px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sidebar-list {
+    list-style: none;
+    padding: 14px 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .sidebar-list li {
+    padding: 11px 26px;
+    color: rgba(255,255,255,0.4);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+  }
+
+  .sidebar-list li:hover {
+    color: #FFFF00;
+    background: rgba(255,255,0,0.08);
+    padding-left: 32px;
+    border-left-color: #FFFF00;
+  }
+
+  .sidebar-list li.active {
+    color: #FFFF00;
+    font-weight: 700;
+    font-size: 15px;
+    background: rgba(255,255,0,0.12);
+    border-left-color: #FFFF00;
+    padding-left: 32px;
+  }
+
+  .detail-content {
+    flex: 1;
+    background: #FFFF00;
+    padding: 32px 38px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .detail-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-label {
+    background: #1400FF;
+    color: #FFFF00;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 9px 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+
+  .nav-label:hover { background: #0a00cc; }
+
+  .detail-grid-top {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 20px;
+  }
+
+  .detail-photo {
+    background: #aaa;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 15px;
+  }
+
+  .detail-photo img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+  }
+
+  .detail-info-box {
+    background: #d0d0d0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 16px;
+    min-height: 160px;
+    padding: 20px;
+  }
+
+  .detail-desc-box {
+    background: #d0d0d0;
+    padding: 28px 32px;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 16px;
+  }
+
+  .detail-quote-box {
+    background: #d0d0d0;
+    padding: 28px 32px;
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 16px;
+  }
+
+  .detail-info-box.populated,
+  .detail-desc-box.populated,
+  .detail-quote-box.populated {
+    align-items: flex-start;
+    justify-content: flex-start;
+    color: #222;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    width: 100%;
+  }
+
+  .info-item { display: flex; flex-direction: column; gap: 3px; }
+  .info-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em; }
+  .info-value { font-size: 14px; font-weight: 600; color: #222; }
+
+  @media (max-width: 860px) {
+    .detail-grid-top { grid-template-columns: 1fr; }
+    .detail-sidebar { width: 200px; min-width: 200px; }
+    .tab-item { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME PAGE -->
+<div id="home-page">
+  <div class="home-top">
+    <div class="home-hero">
+      <h1>KKUDEURUK<br>GUIDE<br>BOOK</h1>
+    </div>
+    <div class="home-sidebar">
+      <div class="tab-panel">
+        <div class="tab-item" data-section="movie" onclick="goToSection('movie')">MOVIE</div>
+        <div class="tab-item" data-section="music" onclick="goToSection('music')">MUSIC</div>
+        <div class="tab-item" data-section="book"  onclick="goToSection('book')">BOOK</div>
+        <div class="tab-item" data-section="talk"  onclick="goToSection('talk')">TALK</div>
+        <div class="tab-item" data-section="etc"   onclick="goToSection('etc')">Etc</div>
+      </div>
+    </div>
+  </div>
+  <div class="home-desc">
+    끄드럭거린다는 말 다들 한 번씩 들어보셨나요? 끄드럭 거린다는 것은 잘난 체하며 거만하게 행동하거나 으스대며 폼을
+    잡는 모습을 말합니다. 현대사회에서 취향으로 남을 쉽게 재단하는 우리는 서로의 깊이를 탐색하기 위해 어떤 취향을
+    가지고 있는지 묻습니다. 마치 상대방의 견문을 떠보기 위한 무림고수들의 수 싸움처럼… 너 어느 정도 아니? 너 깊이가
+    어느 정도니? 취향이 하나의 계급으로 자리매김한 오늘날. 끄드럭거리기 어려운 사람들을 위한 끄드럭 가이드북을
+    만들었습니다. 끄드럭 가이드북은 끄드럭거리고 싶어 하는 당신, 취향을 계급으로 남을 재취향을 계급으로 남을
+    재단하고 싶은 당신, 멋진 취향을 갖고 싶어 하는 당신, 영화는 천만 영화 음악은 멜론 탑백을 선호하는 당신들을 위해
+    제작되었습니다. <strong>당당하게 끄드럭거리는 그날을 위해 적당한 끄드럭을 찾아드립니다.</strong>
+  </div>
+</div>
+
+<!-- DETAIL PAGE -->
+<div id="detail-page">
+  <div class="detail-layout">
+    <div class="detail-sidebar">
+      <div class="sidebar-header" id="sidebar-title">Movie</div>
+      <ul class="sidebar-list" id="sidebar-list"></ul>
+    </div>
+    <div class="detail-content">
+      <div class="detail-nav">
+        <div class="nav-label" id="section-badge">Movie</div>
+        <div class="nav-label" onclick="goHome()">Home</div>
+      </div>
+      <div class="detail-grid-top">
+        <div class="detail-photo" id="detail-photo">사진</div>
+        <div class="detail-info-box" id="detail-info-box">기본정보</div>
+      </div>
+      <div class="detail-desc-box" id="detail-desc-box">설명</div>
+      <div class="detail-quote-box" id="detail-quote-box">끄드럭응용대사</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const sections = {
+  movie: {
+    label: 'Movie',
+    items: [
+      { name: '봉준호', info: { 국적: '한국', 활동: '1993–현재', 대표작: '기생충, 설국열차', 장르: '스릴러, 드라마' }, desc: '봉준호는 계급 갈등과 사회 구조를 날카롭게 비틀어내는 연출로 세계적인 주목을 받은 감독입니다. 그의 영화는 장르의 쾌감 위에 날카로운 사회 비판을 얹어, 오락과 메시지를 동시에 전달합니다.', quote: '"제가 가장 개인적인 것이 가장 창의적인 것입니다." — 기생충 수상 소감에서' },
+      { name: '박찬욱', info: { 국적: '한국', 활동: '1992–현재', 대표작: '올드보이, 헤어질 결심', 장르: '스릴러, 멜로' }, desc: '박찬욱은 미학적 완성도와 극단적 감정을 동시에 추구하는 작가주의 감독입니다. 복수 3부작으로 국제적 명성을 얻었으며, 영상의 구성 하나하나에서 치밀한 미술적 감각이 드러납니다.', quote: '"아름다운 것을 아름답게 찍는 게 아니라, 추한 것을 아름답게 찍어야 한다."' },
+      { name: '이창동', info: { 국적: '한국', 활동: '1997–현재', 대표작: '버닝, 시', 장르: '드라마, 문학적' }, desc: '이창동은 소설가 출신으로, 영화에서도 문학적 밀도를 잃지 않는 감독입니다. 일상의 균열 속에서 실존적 질문을 꺼내는 방식이 독보적입니다.', quote: '"영화는 현실을 담지만, 현실이 말하지 못하는 것을 말해야 한다."' },
+      { name: '홍상수', info: { 국적: '한국', 활동: '1996–현재', 대표작: '지금은맞고그때는틀리다', 장르: '독립, 반복 구조' }, desc: '홍상수는 즉흥성과 반복 구조를 통해 관계의 미묘한 결을 해부합니다. 저예산 독립 영화 방식으로 매년 작품을 발표하며 칸·베를린 등에서 꾸준히 수상합니다.', quote: '"같은 순간은 없다. 기억이 다를 뿐."' },
+      { name: '알프레도 히치콕', info: { 국적: '영국/미국', 활동: '1919–1976', 대표작: '사이코, 현기증, 새', 장르: '스릴러, 서스펜스' }, desc: '"서스펜스의 마스터"로 불리는 히치콕은 관객의 심리를 완벽하게 장악하는 연출 기법을 구축했습니다. 현대 스릴러의 문법을 만들어낸 감독입니다.', quote: '"맥거핀은 아무것도 아닙니다. 관객이 원한다고 믿게 만드는 것이죠."' },
+      { name: '스탠리 큐브릭', info: { 국적: '미국/영국', 활동: '1953–1999', 대표작: '2001: 스페이스 오디세이, 샤이닝', 장르: 'SF, 공포' }, desc: '큐브릭은 모든 작품을 완벽주의적 집착으로 완성한 감독입니다. 촬영, 음악, 편집 전 부문에서 극단적 통제력을 발휘하며 영화를 예술로 끌어올렸습니다.', quote: '"이야기의 진실은 논리가 아닌 이미지로 전달된다."' },
+      { name: '마틴 스콜세지', info: { 국적: '미국', 활동: '1963–현재', 대표작: '택시 드라이버, 굿펠라스', 장르: '범죄, 드라마' }, desc: '스콜세지는 미국 뉴 할리우드를 대표하는 감독으로, 범죄와 폭력을 통해 인간의 죄의식과 구원을 탐구합니다.', quote: '"영화는 시간을 조각하는 예술이다."' },
+      { name: '쿠엔틴 타란티노', info: { 국적: '미국', 활동: '1987–현재', 대표작: '펄프 픽션, 킬 빌', 장르: '범죄, 액션' }, desc: '타란티노는 장르 영화에 대한 박학다식한 지식과 팝적 감각을 버무려 독자적인 세계를 구축했습니다. 비선형 구조와 정제된 폭력 미학이 시그니처입니다.', quote: '"나는 영화 학교를 다닌 게 아니라 영화를 통해 배웠다."' },
+      { name: '폴 토마스 앤더슨', info: { 국적: '미국', 활동: '1988–현재', 대표작: '데어 윌 비 블러드, 매그놀리아', 장르: '드라마, 심리' }, desc: 'PTA는 복잡한 인물의 심리와 미국의 어두운 이면을 풍성한 영상 언어로 풀어냅니다.', quote: '"나는 항상 내가 만든 이전 영화가 최악이라고 생각한다."' },
+      { name: '데이비드 핀처', info: { 국적: '미국', 활동: '1984–현재', 대표작: '세븐, 소셜 네트워크, 파이트 클럽', 장르: '스릴러, 드라마' }, desc: '핀처는 기술적 정밀함과 어두운 심리 묘사를 결합하여 현대 스릴러의 기준을 높인 감독입니다.', quote: '"모든 프레임은 거짓말이다. 중요한 건 어떤 거짓말을 선택하느냐다."' },
+      { name: '안드레이 타르코프스키', info: { 국적: '소련', 활동: '1961–1986', 대표작: '솔라리스, 스토커, 희생', 장르: 'SF, 철학' }, desc: '타르코프스키는 영화를 시간 예술로 정의한 철학적 감독입니다. 느린 롱테이크와 물·불·자연의 이미지로 존재의 의미를 탐구합니다.', quote: '"예술가의 임무는 아름다운 것을 만드는 것이 아니라, 진실을 추구하는 것이다."' },
+      { name: '루이스 부뉴엘', info: { 국적: '스페인/멕시코', 활동: '1929–1977', 대표작: '비리디아나, 부르주아의 은밀한 매력', 장르: '초현실주의' }, desc: '부뉴엘은 살바도르 달리와 함께 초현실주의 영화의 문을 연 감독입니다. 종교와 부르주아 위선을 신랄하게 비꼬는 유머가 트레이드마크입니다.', quote: '"나는 종교를 믿지 않는다. 다만, 그것이 없다면 살 수 없다."' },
+      { name: '장 뤽 고다르', info: { 국적: '프랑스/스위스', 활동: '1954–2022', 대표작: '네 멋대로 해라, 비브르 사 비', 장르: '누벨바그' }, desc: '고다르는 누벨바그를 대표하는 영화 혁명가입니다. 점프컷, 파편화된 서사 등 기존 문법을 해체하며 시네마의 가능성을 재정의했습니다.', quote: '"영화는 초당 24프레임의 진실이다."' },
+      { name: '앙리 조르주 클루조', info: { 국적: '프랑스', 활동: '1931–1968', 대표작: '악마의 씨, 공포의 보수', 장르: '서스펜스, 범죄' }, desc: '"프랑스의 히치콕"으로 불리는 클루조는 극도의 긴장감과 비관적 세계관으로 인간의 탐욕을 해부했습니다.', quote: '"공포는 논리보다 빠르다."' }
+    ]
+  },
+  music: {
+    label: 'Music',
+    items: [
+      { name: 'Miles Davis', info: { 국적: '미국', 장르: '재즈, 퓨전', 시대: '1945–1991', 대표작: 'Kind of Blue' }, desc: '마일스 데이비스는 재즈의 역사를 여러 번 바꾼 트럼페터입니다. 쿨 재즈, 모달 재즈, 전기 퓨전에 이르기까지 매 시대마다 새로운 언어를 제시했습니다.', quote: '"나는 내가 연주하지 않는 음표들로 음악을 만든다."' },
+      { name: 'John Coltrane', info: { 국적: '미국', 장르: '재즈, 아방가르드', 시대: '1945–1967', 대표작: 'A Love Supreme' }, desc: '콜트레인은 재즈를 영적 탐구의 도구로 삼은 색소포니스트입니다. 모달 재즈 혁신으로 현대 재즈의 문법을 새로 썼습니다.', quote: '"나는 천국 어딘가에서 들을 수 있기를 바라는 음악을 만든다."' },
+      { name: 'Brian Eno', info: { 국적: '영국', 장르: '앰비언트, 아트 록', 시대: '1971–현재', 대표작: 'Ambient 1: Music for Airports' }, desc: '브라이언 이노는 앰비언트 음악을 창시하고 U2, 데이비드 보위, 토킹 헤즈를 프로듀싱한 음악 사상가입니다.', quote: '"흥미로운 음악은 항상 뭔가를 포기한 음악이다."' },
+      { name: 'Erik Satie', info: { 국적: '프랑스', 장르: '현대 클래식', 시대: '1880–1925', 대표작: 'Gymnopédies' }, desc: '사티는 미니멀리즘과 앰비언트 음악의 선구자입니다. 짐노페디로 대표되는 그의 음악은 배경이 되는 것을 목표로 했으며, 이노보다 훨씬 앞선 개념이었습니다.', quote: '"나는 음악을 가구처럼 만들고 싶다."' },
+      { name: 'Charles Mingus', info: { 국적: '미국', 장르: '재즈, 아방가르드', 시대: '1947–1979', 대표작: 'Mingus Ah Um' }, desc: '찰스 밍거스는 재즈 작곡과 베이스 연주의 경계를 허문 음악가입니다. 사회적 메시지와 즉흥성을 결합한 독창적 언어로 재즈의 지평을 넓혔습니다.', quote: '"재즈는 삶을 사랑하는 태도다."' }
+    ]
+  },
+  book: {
+    label: 'Book',
+    items: [
+      { name: '카프카', info: { 국적: '체코/독일어권', 장르: '실존주의 소설', 시대: '1900년대 초', 대표작: '변신, 소송, 성' }, desc: '카프카의 작품은 관료주의와 실존적 불안을 기묘하고 부조리한 방식으로 그려냅니다. "카프카에스크"라는 단어가 사전에 등재될 만큼 문화적 영향력이 압도적입니다.', quote: '"책은 우리 안의 얼어붙은 바다를 깨뜨리는 도끼여야 한다."' },
+      { name: '보르헤스', info: { 국적: '아르헨티나', 장르: '마술적 사실주의', 시대: '1930–1985', 대표작: '픽션들, 알레프' }, desc: '보르헤스는 무한, 미로, 거울, 도서관의 이미지로 시간과 현실의 본질을 탐구한 단편 작가입니다. 포스트모던 문학의 아버지로 꼽힙니다.', quote: '"낙원은 일종의 도서관이다."' },
+      { name: '무라카미 하루키', info: { 국적: '일본', 장르: '현대소설', 시대: '1979–현재', 대표작: '노르웨이의 숲, 1Q84' }, desc: '무라카미의 소설은 고독과 상실, 일상과 초현실을 세련된 문체로 엮습니다. 전 세계적인 팬덤을 보유한 동시대 작가의 아이콘입니다.', quote: '"우리는 불완전한 현실을 살아가면서, 완전한 꿈을 꿈꾼다."' },
+      { name: '알베르 카뮈', info: { 국적: '프랑스/알제리', 장르: '부조리 문학', 시대: '1937–1960', 대표작: '이방인, 페스트, 시지프 신화' }, desc: '카뮈는 부조리 철학을 소설로 구현한 작가입니다. 인간 존재의 무의미함을 직시하면서도 그 안에서 반항과 연대를 주장했습니다.', quote: '"삶에서 의미를 발견하지 못해도, 삶을 사랑해야 한다."' }
+    ]
+  },
+  talk: {
+    label: 'Talk',
+    items: [
+      { name: '지젝', info: { 국적: '슬로베니아', 분야: '철학, 문화비평', 대표작: '이데올로기의 숭고한 대상', 스타일: '라캉적 마르크스주의' }, desc: '슬라보예 지젝은 영화, 팝컬처, 정치를 라캉 정신분석과 헤겔 철학으로 분석하는 도발적인 사상가입니다. 넷플릭스 다큐 한 편이면 대화 어디서든 써먹을 수 있습니다.', quote: '"이데올로기는 우리가 알면서도 하는 행동에 있다."' },
+      { name: '롤랑 바르트', info: { 국적: '프랑스', 분야: '기호학, 문학 이론', 대표작: '신화론, 카메라 루시다', 스타일: '구조주의/포스트구조주의' }, desc: '바르트는 일상의 모든 것이 기호이자 신화라는 것을 간결하고 도발적인 언어로 보여준 비평가입니다. 사진론 "카메라 루시다"는 예술 애호가들의 필독서입니다.', quote: '"저자는 죽었다. 독자가 태어난 것이다."' },
+      { name: '수전 손택', info: { 국적: '미국', 분야: '문화비평, 철학', 대표작: '사진에 대하여, 해석에 반대한다', 스타일: '문화비평' }, desc: '수전 손택은 사진, 질병, 전쟁의 표상을 날카롭게 분석한 20세기 최고의 지식인 중 한 명입니다. 그의 에세이들은 오늘날에도 여전히 유효한 질문을 던집니다.', quote: '"사진은 현실을 담지 않는다. 현실의 해석을 담는다."' },
+      { name: '미셸 푸코', info: { 국적: '프랑스', 분야: '철학, 역사', 대표작: '감시와 처벌, 광기의 역사', 스타일: '포스트구조주의' }, desc: '푸코는 권력, 지식, 규율의 관계를 역사적으로 분석한 철학자입니다. 감옥, 병원, 학교 같은 제도들이 어떻게 인간을 통제하는지를 파헤쳤습니다.', quote: '"권력은 소유하는 것이 아니라 행사하는 것이다."' }
+    ]
+  },
+  etc: {
+    label: 'Etc',
+    items: [
+      { name: '미식', info: { 분야: 'Gastronomy', 키워드: '테루아, 발효, 미슐랭', 추천: '노마 레스토랑', 지역: '코펜하겐' }, desc: '끄드럭의 궁극적 도구. 테루아(terroir)를 입에 올리고 자연발효와 산지를 구분하는 순간 당신은 이미 끄드럭 레벨 9입니다.', quote: '"음식은 기억이고, 장소이고, 정체성이다." — 르네 레드제피' },
+      { name: '건축', info: { 분야: 'Architecture', 키워드: '공간, 재료, 빛', 추천: '안도 타다오', 지역: '일본' }, desc: '건축을 "짓다"가 아닌 "개념화하다"라고 표현하는 순간 끄드럭의 문이 열립니다. 안도의 노출 콘크리트와 빛의 교회는 기본 중의 기본입니다.', quote: '"빛은 공간을 만들고, 어둠은 공간을 소환한다." — 안도 타다오' },
+      { name: '패션', info: { 분야: 'Fashion', 키워드: '아카이브, 데꼼, 마르지엘라', 추천: '메종 마르지엘라', 지역: '파리' }, desc: '마르지엘라를 "MMM"이라 부를 줄 알고 아카이브 피스와 컨템포러리를 구분하는 순간, 패션계에서의 끄드럭은 완성입니다.', quote: '"옷은 착용자에 의해 완성된다." — 마르틴 마르지엘라' },
+      { name: '현대미술', info: { 분야: 'Contemporary Art', 키워드: '개념미술, 화이트 큐브', 추천: '도쿠멘타', 지역: '카셀, 독일' }, desc: '작품 앞에서 "이게 뭐야"라고 하지 않고 작가의 의도와 맥락을 논할 수 있을 때 끄드럭의 경지에 도달합니다.', quote: '"예술은 질문이고, 답은 관객에게 있다." — 요셉 보이스' }
+    ]
+  }
+};
+
+let currentSection = 'movie';
+let currentIndex = 0;
+
+function goToSection(section) {
+  currentSection = section;
+  currentIndex = 0;
+  document.getElementById('home-page').style.display = 'none';
+  document.getElementById('detail-page').style.display = 'block';
+  renderSidebar();
+  renderDetail(0);
+}
+
+function goHome() {
+  document.getElementById('detail-page').style.display = 'none';
+  document.getElementById('home-page').style.display = 'flex';
+}
+
+function renderSidebar() {
+  const sec = sections[currentSection];
+  document.getElementById('sidebar-title').textContent = sec.label;
+  document.getElementById('section-badge').textContent = sec.label;
+  const list = document.getElementById('sidebar-list');
+  list.innerHTML = '';
+  sec.items.forEach((item, i) => {
+    const li = document.createElement('li');
+    li.textContent = item.name;
+    li.className = i === currentIndex ? 'active' : '';
+    li.onclick = () => renderDetail(i);
+    list.appendChild(li);
+  });
+}
+
+function renderDetail(index) {
+  currentIndex = index;
+  const item = sections[currentSection].items[index];
+
+  document.querySelectorAll('#sidebar-list li').forEach((li, i) => {
+    li.className = i === index ? 'active' : '';
+  });
+
+  // Photo placeholder
+  const photo = document.getElementById('detail-photo');
+  photo.innerHTML = `<span style="color:#999; font-size:14px;">${item.name} 사진</span>`;
+
+  // Info
+  const infoBox = document.getElementById('detail-info-box');
+  if (item.info) {
+    infoBox.className = 'detail-info-box populated';
+    let html = '<div class="info-grid">';
+    for (const [k, v] of Object.entries(item.info)) {
+      html += `<div class="info-item"><span class="info-label">${k}</span><span class="info-value">${v}</span></div>`;
+    }
+    html += '</div>';
+    infoBox.innerHTML = html;
+  } else {
+    infoBox.className = 'detail-info-box';
+    infoBox.textContent = '기본정보';
+  }
+
+  // Desc
+  const descBox = document.getElementById('detail-desc-box');
+  descBox.className = 'detail-desc-box populated';
+  descBox.innerHTML = `<p style="font-size:15px; line-height:1.8; color:#222;">${item.desc}</p>`;
+
+  // Quote
+  const quoteBox = document.getElementById('detail-quote-box');
+  quoteBox.className = 'detail-quote-box populated';
+  quoteBox.innerHTML = `<p style="font-size:15px; line-height:1.8; color:#333; font-style:italic; border-left:4px solid #1400FF; padding-left:18px;">${item.quote}</p>`;
+}
+</script>
+</body>
+</html>
+
